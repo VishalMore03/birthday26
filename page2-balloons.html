@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Pop the Balloons! 🎈</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Playfair+Display:wght@400;700;900&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose-gold: #E8C4B8;
+            --deep-rose: #D4A5A5;
+            --cream: #FFF8F0;
+            --charcoal: #2C2C2C;
+            --soft-peach: #FFDFD3;
+            --hot-pink: #FF69B4;
+            --purple: #9B59B6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--soft-peach) 100%);
+            color: var(--charcoal);
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .balloon-page {
+            min-height: 100vh;
+            padding: 80px 20px 150px;
+            text-align: center;
+        }
+
+        .balloon-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            color: var(--deep-rose);
+            margin-bottom: 20px;
+            animation: slideInRight 1s ease-out;
+            text-shadow: 2px 2px 10px rgba(212, 165, 165, 0.3);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .balloon-instructions {
+            font-size: 1.5rem;
+            color: var(--charcoal);
+            margin-bottom: 50px;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            animation: fadeIn 1s ease-out 0.3s backwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .balloon-container {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto 60px;
+            height: 550px;
+        }
+
+        .balloon {
+            position: absolute;
+            font-size: 5rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            animation: float 3s ease-in-out infinite;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .balloon:hover {
+            transform: scale(1.2);
+        }
+
+        .balloon:active {
+            transform: scale(1.3);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-30px); }
+        }
+
+        /* Wish Popup */
+        .wish-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .wish-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .wish-popup h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: var(--deep-rose);
+            margin-bottom: 25px;
+        }
+
+        .wish-image {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: zoomIn 0.5s ease-out;
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .wish-popup p {
+            font-size: 1.4rem;
+            line-height: 1.9;
+            color: var(--charcoal);
+            margin-bottom: 35px;
+        }
+
+        .close-popup {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, var(--hot-pink), var(--purple));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .close-popup:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.4);
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Navigation */
+        .next-button {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            padding: 18px 45px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--hot-pink), var(--purple));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 15px 40px rgba(255, 105, 180, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            z-index: 1000;
+            animation: pulse 2s ease-in-out infinite;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .next-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 50px rgba(255, 105, 180, 0.6);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .counter {
+            font-size: 1.2rem;
+            color: var(--deep-rose);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .balloon-title {
+                font-size: 2.8rem;
+                padding: 0 20px;
+            }
+            
+            .balloon-instructions {
+                font-size: 1.2rem;
+                padding: 0 20px;
+            }
+            
+            .balloon-container {
+                height: 450px;
+            }
+            
+            .balloon {
+                font-size: 3.8rem;
+            }
+            
+            .wish-popup {
+                padding: 35px 25px;
+            }
+            
+            .wish-popup h3 {
+                font-size: 2rem;
+            }
+            
+            .wish-image {
+                max-width: 100%;
+                height: 200px;
+            }
+            
+            .wish-popup p {
+                font-size: 1.1rem;
+            }
+            
+            .close-popup {
+                font-size: 1.1rem;
+                padding: 12px 35px;
+            }
+            
+            .next-button {
+                bottom: 20px;
+                right: 20px;
+                padding: 15px 35px;
+                font-size: 1.1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .balloon-title {
+                font-size: 2.2rem;
+            }
+            
+            .balloon {
+                font-size: 3.2rem;
+            }
+            
+            .balloon-container {
+                height: 380px;
+            }
+            
+            .wish-image {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="balloon-page">
+        <h2 class="balloon-title">Pop the Balloons! 🎈</h2>
+        <p class="balloon-instructions">Click each balloon to pop them!</p>
+        <p class="counter">Balloons popped: <span id="popCount">0</span>/8</p>
+        <div class="balloon-container" id="balloonContainer"></div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Wish Popup -->
+    <div class="wish-popup" id="wishPopup">
+        <h3 id="wishTitle">🎉</h3>
+        <img id="wishImage" class="wish-image" src="" alt="Special moment" style="display: none;">
+        <p id="wishText"></p>
+        <button class="close-popup" onclick="closeWish()">Continue ✨</button>
+    </div>
+
+    <!-- Next Page Button -->
+    <a href="page3-reasons.html" class="next-button">Next Page →</a>
+
+    <script>
+        let poppedCount = 0;
+        const totalBalloons = 8;
+
+        // Birthday wishes with images
+        // Replace 'image1.jpg', 'image2.jpg', etc. with your actual image file paths or URLs
+        const wishes = [
+            { 
+                title: "Your Smile ✨", 
+                text: "Your smile lights up My entire World and makes every day brighter!",
+                image: "smile.jpeg" // Replace with your photo
+            },
+            { 
+                title: "YOU 💕", 
+                text: "You are Strongest reason I try to be a better person every single day!",
+                image: "YOU.jpg" // Replace with your photo
+            },
+            { 
+                title: "Your Laughter 😄", 
+                text: "Your laughter is the most beautiful sound I've ever heard! It fills my heart with joy!",
+                image: "laugh.jpeg" // Replace with your photo
+            },
+            { 
+                title: "Your Strength 💪", 
+                text: "You are one of the Stongest Women, and Strongest lady in our Generation ",
+                image: "strong.jpeg" // Replace with your photo
+            },
+            { 
+                title: "Your Love ❤️", 
+                text: "Your love makes me feel like the luckiest person ",
+                image: "love.jpg" // Replace with your photo
+            },
+            { 
+                title: "Our Future 🌈", 
+                text: "I can't wait to create a million more memories and spend Life with you",
+                image: "future.jpeg" // Replace with your photo
+            },
+            { 
+                title: "Your Dreams 🌟", 
+                text: "May all your dreams come true this year and beyond!",
+                image: "dreams.jpg" // Replace with your photo
+            },
+            { 
+                title: "Forever 💑", 
+                text: "Here's to forever together",
+                image: "forever.jpg" // Replace with your photo
+            }
+        ];
+
+        // Create balloons
+        function createBalloons() {
+            const container = document.getElementById('balloonContainer');
+            container.innerHTML = '';
+            
+            const balloonColors = ['#FF69B4', '#9B59B6', '#E8C4B8', '#FFD700', '#FF1493', '#DA70D6', '#FFC0CB', '#FF6347'];
+            
+            wishes.forEach((wish, index) => {
+                const balloon = document.createElement('div');
+                balloon.classList.add('balloon');
+                balloon.innerHTML = '🎈';
+                balloon.style.left = (Math.random() * 75 + 5) + '%';
+                balloon.style.top = (Math.random() * 65 + 5) + '%';
+                balloon.style.animationDelay = Math.random() * 2 + 's';
+                balloon.style.color = balloonColors[index];
+                balloon.dataset.index = index;
+                
+                balloon.addEventListener('click', () => popBalloon(wish, balloon));
+                container.appendChild(balloon);
+            });
+        }
+
+        function popBalloon(wish, balloon) {
+            // Show wish
+            document.getElementById('wishTitle').textContent = wish.title;
+            document.getElementById('wishText').textContent = wish.text;
+            
+            // Show image if available
+            const wishImage = document.getElementById('wishImage');
+            if (wish.image) {
+                wishImage.src = wish.image;
+                wishImage.style.display = 'block';
+            } else {
+                wishImage.style.display = 'none';
+            }
+            
+            document.getElementById('wishPopup').classList.add('show');
+            document.getElementById('overlay').classList.add('show');
+            
+            // Pop animation
+            balloon.style.animation = 'none';
+            balloon.style.transition = 'all 0.3s ease';
+            balloon.style.transform = 'scale(0)';
+            balloon.style.opacity = '0';
+            
+            setTimeout(() => balloon.remove(), 300);
+            
+            // Update counter
+            poppedCount++;
+            document.getElementById('popCount').textContent = poppedCount;
+            
+            // Create confetti burst
+            createConfettiBurst(balloon.offsetLeft, balloon.offsetTop);
+        }
+
+        function closeWish() {
+            document.getElementById('wishPopup').classList.remove('show');
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+        function createConfettiBurst(x, y) {
+            const colors = ['#FF69B4', '#9B59B6', '#E8C4B8', '#FFD700'];
+            const container = document.body;
+            
+            for (let i = 0; i < 20; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.left = x + 'px';
+                confetti.style.top = y + 'px';
+                confetti.style.width = '8px';
+                confetti.style.height = '8px';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.zIndex = '9999';
+                
+                const angle = (Math.PI * 2 * i) / 20;
+                const velocity = 100 + Math.random() * 100;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                confetti.style.animation = `confetti-burst 1s ease-out forwards`;
+                confetti.style.setProperty('--tx', tx + 'px');
+                confetti.style.setProperty('--ty', ty + 'px');
+                
+                container.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 1000);
+            }
+        }
+
+        // Add confetti burst animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes confetti-burst {
+                from {
+                    transform: translate(0, 0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translate(var(--tx), var(--ty));
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Close popup on overlay click
+        document.getElementById('overlay').addEventListener('click', closeWish);
+
+        // Initialize
+        createBalloons();
+    </script>
+</body>
+</html>
